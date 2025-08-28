@@ -1,12 +1,18 @@
 "use client";
-import React, { useMemo } from "react";
-import JoditEditor from "jodit-react";
+import React, { useMemo, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 
-const copyStringToClipboard = function (str) {
+// مهم: بدون import مباشر لـ "jodit-react" في الأعلى
+const JoditEditor = dynamic(() => import("jodit-react"), {
+  ssr: false,
+  loading: () => <div className="p-4">Loading editor…</div>,
+});
+
+const copyStringToClipboard = (str) => {
   const el = document.createElement("textarea");
   el.value = str;
   el.setAttribute("readonly", "");
-  el.style.cssText = "position: absolute; left: -9999px;";
+  el.style.cssText = "position:absolute;left:-9999px;";
   document.body.appendChild(el);
   el.select();
   document.execCommand("copy");
@@ -28,20 +34,28 @@ const facilityMergeFields = [
 const inspectionMergeFields = ["InspectionCompleteDate", "InspectionEventType"];
 
 const createOptionGroupElement = (mergeFields, optionGroupLabel) => {
-  let optionGroupElement = document.createElement("optgroup");
+  const optionGroupElement = document.createElement("optgroup");
   optionGroupElement.setAttribute("label", optionGroupLabel);
-
-  for (let index = 0; index < mergeFields.length; index++) {
-    let optionElement = document.createElement("option");
+  for (let i = 0; i < mergeFields.length; i++) {
+    const optionElement = document.createElement("option");
     optionElement.setAttribute("class", "merge-field-select-option");
-    optionElement.setAttribute("value", mergeFields[index]);
-    optionElement.text = mergeFields[index];
+    optionElement.setAttribute("value", mergeFields[i]);
+    optionElement.text = mergeFields[i];
     optionGroupElement.appendChild(optionElement);
   }
   return optionGroupElement;
 };
 
-const Jodit = ({ content = "", onChange, placeholder = "Start typing..." }) => {
+export default function Jodit({
+  content = "",
+  onChange,
+  placeholder = "Start typing...",
+}) {
+  // تأكيد التركيب بالمتصفح قبل لمس DOM
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return null;
+
   const editorConfig = useMemo(
     () => ({
       readonly: false,
@@ -96,26 +110,23 @@ const Jodit = ({ content = "", onChange, placeholder = "Start typing..." }) => {
         {
           name: "insertMergeField",
           tooltip: "Insert Merge Field",
-          iconURL: "images/merge.png",
-          popup: (editor, current, close) => {
+          iconURL: "/images/merge.png", // ضع الأيقونة في public/images
+          popup: (editor) => {
             function onSelected(e) {
-              let mergeField = e.target.value;
+              const mergeField = e.target.value;
               if (mergeField) {
-                console.log(mergeField);
                 editor.selection.insertNode(
-                  editor.create.inside.fromHTML("{{" + mergeField + "}}")
+                  editor.create.inside.fromHTML(`{{${mergeField}}}`)
                 );
               }
             }
-
-            let divElement = editor.create.div("merge-field-popup");
-
-            let labelElement = document.createElement("label");
+            const divElement = editor.create.div("merge-field-popup");
+            const labelElement = document.createElement("label");
             labelElement.setAttribute("class", "merge-field-label");
             labelElement.textContent = "Merge field: ";
             divElement.appendChild(labelElement);
 
-            let selectElement = document.createElement("select");
+            const selectElement = document.createElement("select");
             selectElement.setAttribute("class", "merge-field-select");
             selectElement.appendChild(
               createOptionGroupElement(facilityMergeFields, "Facility")
@@ -132,39 +143,31 @@ const Jodit = ({ content = "", onChange, placeholder = "Start typing..." }) => {
         {
           name: "copyContent",
           tooltip: "Copy HTML to Clipboard",
-          iconURL: "images/copy.png",
-          exec: function (editor) {
-            let html = editor.value;
+          iconURL: "/images/copy.png",
+          exec: (editor) => {
+            const html = editor.value;
             copyStringToClipboard(html);
           },
         },
       ],
-      uploader: {
-        insertImageAsBase64URI: true,
-      },
+      uploader: { insertImageAsBase64URI: true },
       width: "100%",
       height: 400,
-      placeholder: placeholder,
+      placeholder,
     }),
     [placeholder]
   );
 
-  const handleChange = (newContent) => {
-    if (onChange) {
-      onChange(newContent);
-    }
-  };
+  const handleBlur = (newContent) => onChange && onChange(newContent);
 
   return (
     <div style={{ maxWidth: "100%", margin: "0 auto" }}>
       <JoditEditor
         value={content}
         config={editorConfig}
-        onBlur={handleChange}
-        onChange={() => {}} // Keep this empty to avoid issues with controlled/uncontrolled components
+        onBlur={handleBlur}
+        onChange={() => {}}
       />
     </div>
   );
-};
-
-export default Jodit;
+}
