@@ -137,12 +137,12 @@ export default function Sidebar() {
           className="group flex items-center space-x-4 transition-transform duration-300 hover:scale-105"
         >
           <div className="relative">
-            <div className="w-12 h-12 bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600 rounded-2xl flex items-center justify-center shadow-lg group-hover:shadow-2xl transition-all duration-300">
+            <div className="w-12 h-12 bg-gradient-to-br from-[#075260] via-[#075260] to-[#0793b0] rounded-2xl flex items-center justify-center shadow-lg group-hover:shadow-2xl transition-all duration-300">
               <span className="text-white font-bold text-xl">M</span>
             </div>
-            <div className="absolute -inset-2 bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600 rounded-2xl opacity-20 blur-lg"></div>
+            <div className="absolute -inset-2 bg-gradient-to-br from-[#075260] via-[#075260] to-[#0793b0] rounded-2xl opacity-20 blur-lg"></div>
           </div>
-          <span className="text-3xl font-black bg-gradient-to-r from-gray-900 via-purple-800 to-blue-800 bg-clip-text text-transparent">
+          <span className="text-3xl font-black bg-gradient-to-r from-gray-900 via-[#075260] to-[#0793b0] bg-clip-text text-transparent">
             MedGap
           </span>
         </Link>
@@ -164,7 +164,7 @@ export default function Sidebar() {
               className="w-full flex items-center justify-between px-4 py-3 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-200 transition-all duration-200"
             >
               <div className="flex items-center">
-                <SelectedSubjectIcon className="w-5 h-5 mr-3 text-blue-600" />
+                <SelectedSubjectIcon className="w-5 h-5 mr-3 text-[#075260]" />
                 <span className="font-medium text-gray-700 truncate">
                   {selectedSubject}
                 </span>
@@ -245,7 +245,7 @@ const RenderNavs = ({ items, setActiveTab, activeTab, selectedSubject }) => {
         {item.badge && (
           <span
             className="ml-auto px-2 py-1 text-xs rounded-full text-white"
-            style={{ backgroundColor: "#8B5CF6" }}
+            style={{ backgroundColor: "#075260" }}
           >
             {item.badge}
           </span>

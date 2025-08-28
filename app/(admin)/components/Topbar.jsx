@@ -48,7 +48,7 @@ export default function Topbar() {
             {notifications > 0 && (
               <span
                 className="absolute -top-1 -right-1 w-4 h-4 text-xs text-white rounded-full flex items-center justify-center"
-                style={{ backgroundColor: "#8B5CF6" }}
+                style={{ backgroundColor: "#075260" }}
               >
                 {notifications}
               </span>
